@@ -1,6 +1,8 @@
 'use strict';
 const android=window.ParentApp, $=s=>document.querySelector(s);
 const paths={
+ moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+ phone:'M6 2h12v20H6Z M11 18h2',
  journey:'M4 20h16M6 16v-3m6 3V8m6 8V4',
  home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
  heart:'M12 21 3.5 12.5C-2 5 7 0 12 7c5-7 14-2 8.5 5.5Z',
@@ -75,44 +77,12 @@ const safety='<div class="guidance">لو التغيّر مستمر ومأثّر 
 function choices(labels,action){
  return labels.map((label,i)=>btn(label,action+':'+i,'pick')).join('');
 }
-function beginCheck(target,editing=-1){
- const old=track.logs[editing];
- draft={target,editing,topics:track.topics.slice(),answers:old?old.answers.slice():[],index:0};
- go(draft.topics.length?'observe':'selectFocus');
-}
 function openWeek(i){
  state.last=week=i;save();
  const last=track.logs[track.logs.length-1];
  const already=track.logs.some(x=>x.week===i)||(last&&last.week===null&&dateKey(last.at)===dateKey(Date.now()));
- if(!state.done.includes(i)&&!already&&!state.positions[i])beginCheck('week');
+ if(!state.done.includes(i)&&!already&&!state.positions[i])newCheck('week');
  else go('week');
-}
-function selectFocus(){
- const selected=draft.topics;
- return `<span class="pill">قبل ما نبدأ</span><h1>إيه اللي واخد بالك منه؟</h1>
- <p>فكّر في ابنك أو بنتك. اختار حاجة أو اتنين تتابعهم مع نفس الطفل كل مرة.</p>
- <div class="focus-grid">${focusAreas.map(([name],i)=>`<button class="pick" aria-pressed="${selected.includes(i)}" data-go="topic:${i}">${selected.includes(i)?icon('yes'):''}${name}</button>`).join('')}</div>
- <small>مفيش حاجة مقلقاك؟ اختار «وقت سوا».</small>
- <button class="primary" data-go="take" ${selected.length?'':'disabled'}>كمّل</button>
- ${btn('تخطّي دلوقتي','cancelCheck','ghost')}${privacy}${safety}`;
-}
-function observe(){
- const [title,question]=focusAreas[draft.topics[draft.index]];
- const when=draft.editing>=0?'الـ٧ أيام اللي انتهت يوم '+dayLabel(track.logs[draft.editing].at):'آخر ٧ أيام';
- return `<div class="row"><span class="pill">${title}</span><span>سؤال ${digits(draft.index+1)} من ${digits(draft.topics.length)}</span></div>
- ${progress(draft.index+1,draft.topics.length)}
- <section class="card"><small>${when}</small><h1>في كام يوم ${question}؟</h1>
- ${frequency.map((f,i)=>`<button class="pick" data-go="freq:${i}" aria-pressed="${draft.answers[draft.index]===i}">${f}</button>`).join('')}</section>
- ${btn('تخطّي المتابعة','cancelCheck','ghost')}${privacy}${safety}`;
-}
-function finishObservation(){
- const old=track.logs[draft.editing];
- const rec={at:old?.at??Date.now(),week:old?old.week:draft.target==='week'?week:null,answers:draft.answers};
- if(old)track.logs[draft.editing]=rec;
- else track.logs.push(rec);
- track.topics=draft.topics.slice();persist();
- go(draft.target);
- say('اتسجّلت ملاحظتك على الموبايل');
 }
 function practicePage(){
  const [skill,prompt,a,b,best,reason]=practice[week];
@@ -147,7 +117,7 @@ function celebration(){
  ${btn('شوف تقدّمنا','journey')}${btn('الرجوع للرئيسية','home','soft')}`;
 }
 function comparison(topic,col){
- const [,question,idea,positive]=focusAreas[topic];
+ const [,question,idea]=focusAreas[topic];
  const logs=track.logs,first=logs[0],last=logs[logs.length-1];
  const a=first.answers[col],b=last.answers[col];
  const comparable=a!==4&&b!==4;
@@ -157,8 +127,8 @@ function comparison(topic,col){
    if(!comparable)note='في إجابة «مش متأكد»، فمش هنحسب فرق.';
    else if(days(last.at)-days(first.at)<7)note='الفترتين متداخلتين. استنوا أسبوع من البداية عشان نقارن.';
    else if(a===b)note='نفس عدد الأيام تقريبًا. جرّبوا خطوة صغيرة الأسبوع ده.';
-   else if(positive?b>a:b<a)note='لاحظت تغيير للأحسن عن البداية. إيه اللي ساعدكم؟';
-   else note='الموضوع محتاج اهتمام أكتر. اسأل بهدوء إيه اللي اتغيّر.';
+   else note=(b>a?'لاحظت ده في أيام أكتر من البداية. ':'لاحظت ده في أيام أقل من البداية. ')+
+     'اسأل بهدوء إيه اللي اتغيّر من وجهة نظره.';
  }
  const meter=(label,r)=>`<div class="measurement"><small>${label} · ${dayLabel(r.at)}</small><b>${frequency[r.answers[col]]}</b></div>`;
  return `<article class="card observation"><h2>${focusAreas[topic][0]}</h2>
@@ -172,7 +142,8 @@ function journey(){
  const end=track.closing;
  const latest=end[end.length-1];
  const practiceIndex=practice.findIndex((_,idx)=>!track.skills.includes(idx));
- return `<h1>تقدّمنا سوا</h1>
+ return `<h1>تقدّمنا سوا</h1>${btn(!last?'ابدأ المتابعة':same?'راجع متابعة النهارده':'سجّل متابعة جديدة',same?'editLog:'+(logs.length-1):'monitor')}
+ ${goalSummary()}
  <section class="card"><h2>خطواتي كأب أو أم</h2>
  <b>قعدات خلّصناها · ${digits(state.done.length)} من ١٦</b>${progress(state.done.length,16)}
  <b>مهارات اتدرّبت عليها · ${digits(n)} من ١٦</b>${progress(n,16)}
@@ -181,9 +152,10 @@ function journey(){
  <h2>ملاحظاتي على ابني أو بنتي</h2>
  <p class="muted">كل متابعة عن آخر ٧ أيام لنفس الطفل. دي ملاحظاتك، مش تشخيص.</p>
  ${logs.length?track.topics.map(comparison).join(''):'<p>اختار حاجة واحدة وابدأ من اللي لاحظته الأسبوع ده.</p>'}
- ${btn(!last?'ابدأ المتابعة':same?'راجع متابعة النهارده':'سجّل متابعة جديدة',same?'editLog:'+(logs.length-1):'monitor')}
+ ${impactSummary()}
+
  ${latest?`<section class="card"><h2>المشاركة في الكلام</h2>${end.length>1?'<small>أول قعدة اتسجّلت</small><b>'+comfort[end[0].value]+'</b>':''}<small>آخر قعدة اتسجّلت</small><b>${comfort[latest.value]}</b></section>`:''}
- ${logs.length?`<details><summary>سجل المتابعة</summary>${logs.map((entry,i)=>`<div class="tile"><b>${sessionLabel(entry.week)} · ${dayLabel(entry.at)}</b>${track.topics.map((t,j)=>'<p>'+focusAreas[t][0]+' · '+frequency[entry.answers[j]]+'</p>').join('')}${btn('تعديل','editLog:'+i,'ghost')}</div>`).reverse().join('')}</details>`:''}
+ ${logs.length?`<details><summary>سجل المتابعة</summary>${logs.map((entry,i)=>`<div class="tile"><b>${sessionLabel(entry.week)} · ${dayLabel(entry.at)}</b>${recordRows(entry,track.topics)}${btn('تعديل','editLog:'+i,'ghost')}</div>`).reverse().join('')}</details>`:''}
  ${state.done.length?`<details><summary>مشاركة ابنك أو بنتك في كل قعدة</summary>${state.done.slice().reverse().map(i=>{
    const rec=end.find(e=>e.week===i);
    return row(weeks[i].title,rec?comfort[rec.value]+' · '+dayLabel(rec.at):'سجّل ملاحظتك','editEnd:'+i,digits(i+1))
@@ -212,11 +184,10 @@ function leaveQuiz(){
 function home(){
  let i=current(),finished=i<0,n=state.done.length;
  return `<div class="row"><button class="ghost greeting" aria-label="تعديل اسم ولي الأمر" data-go="profile">${new Date().getHours()<12?'صباح الخير':'مساء الخير'}${parentName?' يا <bdi>'+escapeText(parentName)+'</bdi>':''} <span>تعديل الاسم</span></button><span class="muted">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</span></div>
- <small id="parent-status" role="status"></small><section class="hero"><img src="birds.svg" alt=""><span class="pill">${finished?'أحسنتم':'قعدة الأسبوع '+digits(i+1)}</span>
+ <small id="parent-status" role="status"></small>${homeCheck()}<section class="hero"><img src="birds.svg" alt=""><span class="pill">${finished?'أحسنتم':'قعدة الأسبوع '+digits(i+1)}</span>
  <h1>${finished?'كمّلتوا الرحلة!':weeks[i].title}</h1>
  <div class="row muted"><span>${digits(n)} من ١٦ قعدة</span><span>٢٠–٣٠ دقيقة</span></div>${progress(n,16)}
  ${btn(finished?'راجع القعدات':state.positions[i]?'كمّل من آخر خطوة':'ابدأ القعدة',finished?'plan':'week:'+i)}</section>
- ${row('تقدّمنا سوا',track.skills.length?'مهارات جرّبتها · '+digits(track.skills.length)+' من ١٦':'جرّب سؤال بسيط وتابع التغيير','journey',icon('journey'))}
  ${tip(today())}
  ${row('قبل أول قعدة','اختبر استعدادك وجرّب جُمل جديدة','intro',icon('chat'))}
  ${row('مواعيدنا','نصيحة كل يوم وتذكير أسبوعي','bell',icon('bell'),true)}
@@ -270,10 +241,27 @@ function reminders(){
 }
 function render(scroll=true){
  const tabs={home:'النهارده',plan:'القعدات',journey:'تقدّمنا',bell:'التذكيرات',help:'مساعدة'};
+ document.body.classList.toggle('survey',detailMode()||!!draft?.returnPage);
  document.body.classList.toggle('onboard',page==='profile');
  if(page==='profile'){
    $('header').innerHTML='<div>'+icon('heart',true)+' قريب منك</div>';
    $('nav').innerHTML='';$('main').innerHTML=profile();window.scrollTo(0,0);return;
+ }
+ if(page==='help'&&draft?.returnPage){
+   $('header').innerHTML='<div>'+icon('heart',true)+' قريب منك</div>'+btn('ارجع للمتابعة','back','ghost');
+   $('nav').innerHTML='';
+   $('main').innerHTML=$('#support').innerHTML;
+   window.scrollTo(0,0);return;
+ }
+ if(detailMode()){
+   $('header').innerHTML='<div>'+icon('heart',true)+' قريب منك</div>'+btn(icon('back')+' رجوع','back','ghost');
+   $('nav').innerHTML='';
+   $('main').innerHTML=({selectFocus:focusScreen,observe:questionScreen,recap})[page]();
+   if(scroll){
+     const heading=$('main h1');heading.tabIndex=-1;heading.focus({preventScroll:true});
+     window.scrollTo(0,0);
+   }
+   return;
  }
  const top=tabs[page];
  $('header').innerHTML=`<div>${icon('heart',true)} قريب منك</div>`+
@@ -284,23 +272,30 @@ function render(scroll=true){
  main.innerHTML=$(page==='intro'?'#primer':'#support').innerHTML;
  if(page==='intro'){$('#readiness').innerHTML=checklist(state.ready);main.innerHTML+=btn('افتح القعدات','plan')}
  else main.innerHTML+='<a href="https://qareeb-menk.agamal-halem.chatgpt.site/">افتح الموقع الأصلي</a>';
- }else main.innerHTML=({home,plan,journey,selectFocus,observe,practicePage,reflection,celebrate:celebration,bell:reminders,week:session,saved:()=>'<h1>نصايح محفوظة</h1>'+(state.saved.map(tip).join('')||'<p>اضغط علامة الحفظ على نصيحة النهارده عشان ترجع لها هنا.</p>')})[page]();
+ }else main.innerHTML=({home,plan,journey,practicePage,reflection,celebrate:celebration,bell:reminders,week:session,saved:()=>'<h1>نصايح محفوظة</h1>'+(state.saved.map(tip).join('')||'<p>اضغط علامة الحفظ على نصيحة النهارده عشان ترجع لها هنا.</p>')})[page]();
  parentStatus();
  if(scroll)window.scrollTo(0,0);
 }
-function go(p){clearTimeout(toastTimer);$('#toast').textContent='';page=p;render()}
+function go(p){
+ if(p==='help'&&detailMode())draft.returnPage=page;
+ clearTimeout(toastTimer);$('#toast').textContent='';page=p;render()}
 function back(){
+ if(page==='help'&&draft?.returnPage){
+   const dest=draft.returnPage;delete draft.returnPage;go(dest);return;
+ }
+ if(page==='recap'){draft.index=checkSteps().length-1;go('observe');return}
+ if(page==='observe'&&draft.correcting){draft.correcting=false;go('recap');return}
  if(page==='observe'){
   if(draft.index){draft.index--;render();return}
   if(!track.topics.length){go('selectFocus');return}
-  go(draft.target==='week'?'home':'journey');return;
+  const dest=draft.target==='journey'?'journey':'home';draft=null;go(dest);return;
  }
- if(page==='selectFocus'){go(draft.target==='week'?'home':'journey');return}
+ if(page==='selectFocus'){const dest=draft.target==='journey'?'journey':'home';draft=null;go(dest);return}
  if(page==='practicePage'){go(quizReturn?'journey':'week');return}
  if(page==='reflection'){go(reflectionReturn?'journey':'celebrate');return}
  if(page==='home'||(page==='profile'&&needsName())){android?.finishApp();return}go(page==='week'?'plan':'home')}
 function resumed(){if(page==='home')render(false);else if(page==='bell'&&cfg().allowed&&$('[data-go="permission"]'))$('[data-go="permission"]').remove()}
-function notificationOpen(type){if(page==='profile'&&needsName())return;if(type==='weekly'&&current()>=0){openWeek(current())}else go('bell')}
+function notificationOpen(type){if(detailMode()||draft?.returnPage)return;if(page==='profile'&&needsName())return;if(type==='weekly'&&current()>=0){openWeek(current())}else go('bell')}
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-go]');if(!el)return;
  const [cmd,value]=el.dataset.go.split(':'),i=Number(value);
@@ -308,23 +303,24 @@ document.addEventListener('click',e=>{
  case 'skip':localStorage.setItem('parent.prompted','1');go('home');break;
  case 'removeName':if(confirm('تمسح اسمك من الجهاز ومن سجل الأهل؟'))storeName('');break;
  case 'week':openWeek(i);break;
- case 'monitor':beginCheck('journey');break;
- case 'editLog':beginCheck('journey',i);break;
+ case 'startAssessment':newCheck('home');break;
+ case 'monitor':newCheck('journey');break;
+ case 'editLog':newCheck('journey',i);break;
  case 'editEnd':week=i;reflectionReturn=true;go('reflection');break;
  case 'topic':{
    const a=draft.topics;
    if(a.includes(i))a.splice(a.indexOf(i),1);
    else if(a.length<2)a.push(i);
    else {say('اختار حاجتين بس. اضغط تاني على أي اختيار عشان تشيله.');break}
-   render(false);break;
+   draft.answers=[];draft.duration=undefined;draft.effect=undefined;
+   render(false);$('[data-go="topic:'+i+'"]').focus({preventScroll:true});break;
  }
  case 'take':if(draft.topics.length)go('observe');break;
- case 'freq':
-   draft.answers[draft.index]=i;
-   if(draft.index+1===draft.topics.length)finishObservation();
-   else {draft.index++;render()}
-   break;
- case 'cancelCheck':go(draft.target);break;
+ case 'freq':case 'duration':case 'effect':case 'effort':chooseAnswer(cmd,i);break;
+ case 'fix':draft.index=i;draft.correcting=true;go('observe');break;
+ case 'goal':draft.goal=draft.goal===i?undefined:i;render(false);$('[data-go="goal:'+i+'"]').focus({preventScroll:true});break;
+ case 'record':saveCheck();break;
+ case 'cancelCheck':{const target=draft.target;draft=null;go(target);break}
  case 'standalone':startQuiz(i,true);break;
  case 'respond':
    answer=i;

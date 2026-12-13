@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
                 String url=r.getUrl().toString();
                 if(url.startsWith(ORIGIN)){
                     String file=url.substring(ORIGIN.length());
-                    if(file.matches("index[.]html|app[.]js|practice[.]js|guide[.]js|style[.]css|birds[.]svg|arabic[.]woff2")){
+                    if(file.matches("index[.]html|app[.]js|practice[.]js|checkin[.]js|guide[.]js|style[.]css|birds[.]svg|arabic[.]woff2")){
                         String mime=file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":
                             file.endsWith(".woff2")?"font/woff2":file.endsWith(".svg")?"image/svg+xml":"text/html";
                         try{return new WebResourceResponse(mime,mime.startsWith("font")?null:"UTF-8",getAssets().open(file));}

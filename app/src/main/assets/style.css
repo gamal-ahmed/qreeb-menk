@@ -58,3 +58,31 @@ nav{gap:2px;padding-inline:6px}nav i{padding:4px 13px}
 @media(max-width:360px){nav button{font-size:13px;padding-inline:1px}nav i{padding:4px 8px}.focus-grid .pick{padding:8px}}
 /* Leave room for the persistent navigation and let transient messages pass taps through. */
 #toast{pointer-events:none}button,summary,input,select{scroll-margin-block-end:108px}
+
+/* Guided check-in */
+.checkStart,.starter,.actionPlan{background:linear-gradient(120deg,#e2f5ec,#f0f9f4);border:1px solid #bcdfd1;border-radius:22px;padding:16px;margin:14px 0}
+.checkStart h2{margin:10px 0 0}.checkStart p{color:#385c55}
+.survey nav{display:none}.survey main{padding-bottom:32px}
+.survey button,.survey summary,.checkStart button{min-height:48px}
+.survey header{padding-block:6px}.survey .row{flex-wrap:wrap;gap:4px}
+.survey h1:focus{outline:none}.survey .ghost:not(.needHelp){display:block;margin:6px auto}
+.survey header .ghost{margin:0!important}
+.needHelp{font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
+.needHelp svg{width:20px}.selection{font-size:.95rem;color:var(--muted)}
+.focus-grid .pick{font-size:1rem;gap:6px;justify-content:flex-start;text-align:start;line-height:1.5}
+.focus-grid .pick:last-child{justify-content:center}
+.focus-grid svg,.goals svg{color:#14775e;width:21px}
+.checkSteps,.days{display:flex;gap:6px}
+.checkSteps i{background:#dce6e1;flex:1;height:7px;border-radius:6px}
+.checkSteps .filled{background:var(--green)}.checkSteps .here{background:#c38027}
+.question h1{font-size:1.48rem;margin:12px 0 6px}
+.question small{margin:6px 0 16px;font-weight:650;color:var(--green)}
+.days{gap:3px}.days i{width:9px;height:15px;background:#dfebe6;border-radius:3px}.days .paint{background:#218471}
+.question .pick svg{margin-inline-start:auto}
+.starter p,.actionPlan p{font-size:1.15rem;line-height:1.75;margin:8px 0}
+.actionPlan h2{margin-top:12px}
+.care{border-radius:18px;background:#fff0d9;color:#613d1e;padding:14px;margin:12px 0}
+.care h2{margin-top:0}.care .soft{color:#623714;background:white}
+.answerRow{display:flex;width:100%;align-items:center;text-align:start;justify-content:space-between;gap:12px;margin:5px 0;font-weight:500}
+.answerRow b{display:block}.answerRow span:last-child{color:var(--green);text-decoration:underline}
+@media(max-width:360px){.focus-grid .pick{font-size:.93rem;padding:7px}.focus-grid svg{width:18px}.survey header{padding-inline:12px}}
