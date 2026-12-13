@@ -27,10 +27,43 @@ const progress=(n,max)=>`<div class="track"><i style="width:${100*n/max}%"></i><
 function today(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%tips.length}
 function tip(i){let saved=state.saved.includes(i);return `<div class="card tip"><div class="row"><b>${icon('sun')} &nbsp;${i===today()?'نصيحة النهارده':'نصيحة محفوظة'}</b><button class="icon" aria-label="${saved?'إلغاء الحفظ':'حفظ النصيحة'}" aria-pressed="${saved}" data-go="save:${i}">${icon('mark',saved)}</button></div><p>${tips[i]}</p></div>`}
 function current(){return !state.done.includes(state.last)?state.last:weeks.findIndex((_,i)=>!state.done.includes(i))}
+let parentName=android?.parentName?.()||'';
+const needsName=()=>!parentName&&!localStorage.getItem('parent.prompted');
+if(needsName())page='profile';
+function parentStatus(){
+ const status=$('#parent-status');
+ if(status)status.textContent=android?.parentPending?.()?'هنزامن التغيير أول ما يتوفر الإنترنت.':'';
+}
+function profile(){
+ return `<div class="welcome"><img src="birds.svg" alt="">
+ <h1>أهلًا بيك في قريب منك</h1>
+ <form id="parent-form" class="card">
+ <label for="parent-name">تحب نناديك بإيه؟</label>
+ <input id="parent-name" name="name" type="text" placeholder="اسمك الأول" autocomplete="given-name" dir="auto" maxlength="60" value="${escapeText(parentName)}" required>
+ <small>اكتب اسمك إنت، مش اسم ابنك أو بنتك. هنحفظه على الموبايل وعندنا، وصاحب التطبيق بس يقدر يشوفه في لوحة الإدارة.</small>
+ <div role="alert" id="name-error"></div>
+ <button class="primary">${parentName?'حفظ التعديل':'احفظ وابدأ'}</button>
+ </form>${btn(needsName()?'تخطّي':'رجوع','skip','ghost')}
+ ${parentName?btn('امسح اسمي من التطبيق والسجل','removeName','ghost'):''}</div>`;
+}
+function storeName(value){
+ if(!android?.saveParent?.(value)){
+  $('#name-error').textContent='تعذّر حفظ الاسم. حاول تاني.';return;
+ }
+ parentName=value;localStorage.setItem('parent.prompted','1');go('home');
+}
+function submitName(form){
+ const value=form.elements.name.value.normalize('NFC').trim().replace(/\s+/gu,' ');
+ if(!/^\p{L}[\p{L}\p{M} '’.-]*$/u.test(value)||value.length>60){
+  $('#name-error').textContent='اكتب اسمك بالحروف، لحد ٦٠ حرف.';return;
+ }
+ storeName(value);
+}
+
 function home(){
  let i=current(),finished=i<0,n=state.done.length;
- return `<div class="row"><b>${new Date().getHours()<12?'صباح الخير':'مساء الخير'}</b><span class="muted">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</span></div>
- <section class="hero"><img src="birds.svg" alt=""><span class="pill">${finished?'أحسنتم':'قعدة الأسبوع '+digits(i+1)}</span>
+ return `<div class="row"><button class="ghost greeting" aria-label="تعديل اسم ولي الأمر" data-go="profile">${new Date().getHours()<12?'صباح الخير':'مساء الخير'}${parentName?' يا <bdi>'+escapeText(parentName)+'</bdi>':''} <span>تعديل الاسم</span></button><span class="muted">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+ <small id="parent-status" role="status"></small><section class="hero"><img src="birds.svg" alt=""><span class="pill">${finished?'أحسنتم':'قعدة الأسبوع '+digits(i+1)}</span>
  <h1>${finished?'كمّلتوا الرحلة!':weeks[i].title}</h1>
  <div class="row muted"><span>${digits(n)} من ١٦ قعدة</span><span>٢٠–٣٠ دقيقة</span></div>${progress(n,16)}
  ${btn(finished?'راجع القعدات':state.positions[i]?'كمّل من آخر خطوة':'ابدأ القعدة',finished?'plan':'week:'+i)}</section>
@@ -81,6 +114,11 @@ function reminders(){
 }
 function render(scroll=true){
  const tabs={home:'النهارده',plan:'القعدات',bell:'التذكيرات',help:'مساعدة'};
+ document.body.classList.toggle('onboard',page==='profile');
+ if(page==='profile'){
+   $('header').innerHTML='<div>'+icon('heart',true)+' قريب منك</div>';
+   $('nav').innerHTML='';$('main').innerHTML=profile();window.scrollTo(0,0);return;
+ }
  const top=tabs[page];
  $('header').innerHTML=`<div>${icon('heart',true)} قريب منك</div>`+
  (top?'<button class="icon" aria-label="المحفوظات" data-go="saved">'+icon('mark')+'</button>':btn(icon('back')+' رجوع','back','ghost'));
@@ -91,16 +129,19 @@ function render(scroll=true){
  if(page==='intro'){$('#readiness').innerHTML=checklist(state.ready);main.innerHTML+=btn('افتح القعدات','plan')}
  else main.innerHTML+='<a href="https://qareeb-menk.agamal-halem.chatgpt.site/">افتح الموقع الأصلي</a>';
  }else main.innerHTML=({home,plan,bell:reminders,week:session,saved:()=>'<h1>نصايح محفوظة</h1>'+(state.saved.map(tip).join('')||'<p>اضغط علامة الحفظ على نصيحة النهارده عشان ترجع لها هنا.</p>')})[page]();
+ parentStatus();
  if(scroll)window.scrollTo(0,0);
 }
 function go(p){page=p;render()}
-function back(){if(page==='home'){android?.finishApp();return}go(page==='week'?'plan':'home')}
+function back(){if(page==='home'||(page==='profile'&&needsName())){android?.finishApp();return}go(page==='week'?'plan':'home')}
 function resumed(){if(page==='home')render(false);else if(page==='bell'&&cfg().allowed&&$('[data-go="permission"]'))$('[data-go="permission"]').remove()}
-function notificationOpen(type){if(type==='weekly'&&current()>=0){week=current();go('week')}else go('bell')}
+function notificationOpen(type){if(page==='profile'&&needsName())return;if(type==='weekly'&&current()>=0){week=current();go('week')}else go('bell')}
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-go]');if(!el)return;
  const [cmd,value]=el.dataset.go.split(':'),i=Number(value);
  switch(cmd){
+ case 'skip':localStorage.setItem('parent.prompted','1');go('home');break;
+ case 'removeName':if(confirm('تمسح اسمك من الجهاز ومن سجل الأهل؟'))storeName('');break;
  case 'week':state.last=week=i;save();go('week');break;
  case 'back':back();break;
  case 'cat':cat=cats[i];render(false);$('.chip.on').scrollIntoView({block:'nearest',inline:'center'});break;
@@ -123,7 +164,9 @@ document.addEventListener('change',e=>{
  }
 });
 document.addEventListener('submit',e=>{
- e.preventDefault();const f=new FormData(e.target);
+ e.preventDefault();
+ if(e.target.id==='parent-form'){submitName(e.target);return}
+ const f=new FormData(e.target);
  android?.configure(f.has('daily'),f.has('weekly'),f.has('remote'),f.get('time'),Number(f.get('day')));
 });
 render();

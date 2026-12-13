@@ -5,12 +5,40 @@ with sync_playwright() as p:
  pg=b.new_page(viewport={'width':390,'height':844},locale='ar-EG')
  errors=[]
  pg.on('pageerror',lambda e: errors.append(str(e)))
+ pg.add_init_script("""window.ParentApp={
+   settings:()=>JSON.stringify({daily:true,weekly:false,remote:true,time:'17:15',day:4,allowed:true,inbox:[{at:Date.now(),title:'tip',text:'<img src=x>'}]}),
+ configure:(...args)=>window.received=args, test:()=>window.testTapped=true,
+   parentName:()=>localStorage.fakeName||'',
+   parentPending:()=>localStorage.fakePending==='1',
+   saveParent:name=>{localStorage.fakeName=name;localStorage.fakePending='1';return true}
+ }""")
  pg.goto(pathlib.Path('app/src/main/assets/index.html').resolve().as_uri())
  pg.wait_for_function('document.fonts.status==="loaded"')
  pg.screenshot(path='phone.png')
  print(pg.locator('body').inner_text()[:260],errors)
  pg.set_default_timeout(1600)
  def click(c):pg.locator('button[data-go="'+c+'"]').first.click()
+ assert pg.locator('input').count()==1
+ pg.locator('#parent-name').fill('123')
+ pg.locator('form button').click()
+ assert pg.locator('#name-error').inner_text()
+ pg.locator('#parent-name').fill('سارة')
+ pg.locator('form button').click()
+ assert 'سارة' in pg.locator('.greeting').inner_text()
+ assert pg.locator('#parent-status').inner_text()
+ pg.reload()
+ assert pg.locator('#parent-form').count()==0
+ click('profile')
+ pg.locator('#parent-name').fill('أحمد جمال')
+ pg.locator('form button').click()
+ assert 'أحمد جمال' in pg.locator('.greeting').inner_text()
+ click('profile')
+ pg.once('dialog',lambda dialog:dialog.accept())
+ click('removeName')
+ assert pg.evaluate('localStorage.fakeName')==''
+ pg.evaluate('localStorage.clear()')
+ pg.reload();click('skip');pg.reload()
+ assert pg.locator('#parent-form').count()==0
  click('week:0');pg.locator('[data-check]').first.click();click('forward')
  pg.screenshot(path='talk.png')
  pg.reload();click('week:0');assert pg.locator('.bubble').count()==2
@@ -29,10 +57,6 @@ with sync_playwright() as p:
   for route in ['home','plan','bell','help','saved']:
    click(route);assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,route)
  print('all sessions, resume, support, search, layouts',errors)
- pg.add_init_script("""window.ParentApp={
- settings:()=>JSON.stringify({daily:true,weekly:false,remote:true,time:'17:15',day:4,allowed:true,inbox:[{at:Date.now(),title:'tip',text:'<img src=x>'}]}),
- configure:(...args)=>window.received=args, test:()=>window.testTapped=true
- }""")
  pg.reload(); click('bell')
  assert pg.locator('article img').count()==0
  pg.locator('[name=weekly]').click()

@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         prefs=Reminders.prefs(this);
         Reminders.schedule(this);
+        ParentJob.ensureScheduled(this);
         view=new WebView(this);
         view.setBackgroundColor(Color.rgb(245,248,246));
         if(Build.VERSION.SDK_INT>=35){
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
             getWindow().getInsetsController().setSystemBarsAppearance(lightBars,lightBars);
         }
         setContentView(view);
+        view.setWebChromeClient(new WebChromeClient());
         WebSettings s=view.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -100,6 +102,18 @@ public class MainActivity extends Activity {
         if(!Reminders.allowed(this))toast("الإشعارات مقفولة. تقدر تفتحها من إعدادات أندرويد.");
     }
     final class Bridge {
+        @JavascriptInterface public String parentName(){return prefs.getString("parent","");}
+        @JavascriptInterface public boolean parentPending(){return prefs.getBoolean("parentPending",false);}
+        @JavascriptInterface public boolean saveParent(String name){
+            if(name==null||name.length()>60||(!name.isEmpty()&&!name.matches("\\p{L}[\\p{L}\\p{M} '’.-]*")))return false;
+            Context app=getApplicationContext();
+            if(!ParentJob.save(app,name))return false;
+            new Thread(()->{
+                ParentJob.upload(app);
+                runOnUiThread(()->js("parentStatus()"));
+            }).start();
+            return true;
+        }
         @JavascriptInterface public String settings(){
             try{
                 JSONObject o=new JSONObject();

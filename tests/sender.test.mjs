@@ -28,3 +28,36 @@ assert.equal((await (await req('/feed')).json()).length,1);
 Date.now=()=>now+86400000+121000;
 assert.deepEqual(await (await req('/feed')).json(),[]);
 console.log('Authorization, scheduling, validation, deduplication, cancellation and expiry passed.');
+
+const parents=new Map();
+const privateEnv={...env,BUCKET:{
+ async put(k,v){parents.set(k,v)},
+ async get(k){return parents.has(k)?{json:async()=>JSON.parse(parents.get(k))}:null},
+ async delete(k){parents.delete(k)},
+ async list({prefix}){return {objects:[...parents.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key}))}}
+}};
+const device='f'.repeat(64);
+const send=(fields,extra={})=>{
+ const body=JSON.stringify({device,...fields});
+ return worker.fetch(new Request(origin+'/parent',{method:'POST',body,headers:{
+   'content-type':'application/json','content-length':String(Buffer.byteLength(body)),...extra}}),privateEnv);
+};
+const list=(email='')=>worker.fetch(new Request(origin+'/parents',{headers:email?{
+ 'oai-authenticated-user-id':'test','oai-authenticated-user-email':email}:{}}),privateEnv);
+assert.equal((await list()).status,403);
+assert.equal((await list('else@example.test')).status,403);
+for(const name of ['   ','<script>','a'.repeat(61),'01234567890',null])
+ assert.equal((await send({name})).status,400);
+assert.equal((await send({name:'سارة'},{origin:'https://other.test'})).status,403);
+assert.equal((await send({name:'سارة',device:'bad'})).status,400);
+for(const name of ['سارة','سارة',' مُحمّد  جمال '])
+ assert.deepEqual(await (await send({name})).json(),{saved:true});
+assert.equal(parents.size,1);
+assert.ok(![...parents.keys()][0].includes(device));
+assert.deepEqual((await (await list(env.OWNER_EMAIL)).json()).names,['مُحمّد جمال']);
+assert.deepEqual(await (await worker.fetch(new Request(origin+'/feed'),privateEnv)).json(),[]);
+await send({remove:true,device:'a'.repeat(64)});
+assert.equal(parents.size,1);
+assert.deepEqual(await (await send({remove:true})).json(),{removed:true});
+assert.equal(parents.size,0);
+console.log('Name validation, private listing, feed separation, retry, edit and removal passed.');

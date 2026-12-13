@@ -36,3 +36,10 @@ a{color:var(--green);display:block;padding:10px 0}a b{display:inline-block;margi
 .switch input:checked{background:var(--green)}.switch input:checked:before{transform:translateX(-22px)}
 @media(max-width:360px){.hero h1{font-size:1.27rem}main{padding-inline:12px}nav i{padding:4px 12px}nav{gap:0}}
 @media(min-width:520px){.hero h1{min-height:102px}.hero img{top:0}}
+.onboard nav{display:none}.onboard main{padding-bottom:24px}.welcome{text-align:center;max-width:450px;margin:auto}
+.welcome img{width:min(41vw,162px);display:block;margin:4px auto 14px;background:#0e5e50;border-radius:48% 52% 55% 45%}
+.welcome form{text-align:start;margin-top:19px;padding:18px 22px}.welcome label{font-size:1.18rem;font-weight:740;padding:0 0 7px}
+.welcome input{display:block;width:100%;text-align:right;margin-bottom:10px;background:#f8fbfa}
+.welcome .ghost{display:block;margin:auto}#name-error{color:#952614;font-size:.95rem}
+.greeting{font-size:1.12rem;text-align:start;line-height:1.4;padding:0;max-width:62%}.greeting span{display:block;font-size:.82rem;font-weight:450;color:var(--muted)}
+#parent-status:empty{display:none}

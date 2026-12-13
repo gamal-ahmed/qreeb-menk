@@ -4,6 +4,7 @@ A standalone Egyptian Arabic companion to [قريب منك](https://qareeb-menk.
 
 ## للأهل
 
+- اكتب اسمك الأول أو اختار «تخطّي». اضغط «تعديل الاسم» في الصفحة الرئيسية للتعديل أو المسح.
 - ابدأ من «قبل أول قعدة» أو اختار موضوع من «القعدات».
 - في كل قعدة، حضّر نفسك وجرّب الحوار، وافتح الردود البديلة واتفقوا على خطوة.
 - لو خرجت بدري، افتح نفس القعدة عشان تكمّل من آخر خطوة.
@@ -14,7 +15,15 @@ A standalone Egyptian Arabic companion to [قريب منك](https://qareeb-menk.
 
 Open the [sender](https://qareeb-notes.agamal-halem.chatgpt.site/) with the owner's ChatGPT account. Choose a tip or reminder, write up to 220 characters, and optionally select a time in the browser's local time zone. Review and confirm. Stop publication to remove a message from subsequent syncs. A notification already delivered cannot be recalled. Scheduled entries can be created up to 90 days ahead.
 
-Published content is public. Never include family details. The app does not upload progress, personal profiles or contact information. The feed receives a normal HTTPS request with no user identifier added by the app. Keep the feed host stable across releases.
+Published content is public. Never include family details. Parents can separately save their first name. Progress, conversations and notification preferences remain on their phones. The feed receives a normal HTTPS request with no user identifier added by the app. Keep the feed host stable across releases.
+
+## Parent names in 1.0.1
+
+In the signed-in dashboard, open **أسماء أولياء الأمور** and select **عرض الأسماء**. The list shows up to 30 names per page. Each installation can save one self-reported name without a login. Entries are unverified and do not indicate push consent or unique people.
+
+The parent may skip the prompt and still use every feature. Saving writes the name to device preferences and posts it to /parent over HTTPS with a random per-installation secret. The server stores only the name in a separate private R2 object keyed by the secret’s SHA-256 digest. An interrupted sync retries via Android JobScheduler. The public feed never lists these records. GET /parents requires the owner's managed sign-in.
+
+Edits and removal use the same secret. To remove the server record, use the in-app option and allow it to sync before uninstalling or clearing app data. Reinstallation generates a new secret and cannot manage older entries.
 
 ## Delivery and privacy
 
