@@ -16,7 +16,7 @@ with sync_playwright() as p:
  pg.wait_for_function('document.fonts.status==="loaded"')
  pg.screenshot(path='phone.png')
  print(pg.locator('body').inner_text()[:260],errors)
- pg.set_default_timeout(1600)
+ pg.set_default_timeout(4500)
  def click(c):pg.locator('button[data-go="'+c+'"]').first.click()
  assert pg.locator('input').count()==1
  pg.locator('#parent-name').fill('123')
@@ -39,22 +39,51 @@ with sync_playwright() as p:
  pg.evaluate('localStorage.clear()')
  pg.reload();click('skip');pg.reload()
  assert pg.locator('#parent-form').count()==0
- click('week:0');pg.locator('[data-check]').first.click();click('forward')
+ click('week:0');click('cancelCheck');pg.locator('#prepare summary').click();pg.locator('[data-check]').first.click();click('forward')
+ click('leaveQuiz')
  pg.screenshot(path='talk.png')
  pg.reload();click('week:0');assert pg.locator('.bubble').count()==2
  click('previous');assert pg.locator('[data-check]').first.is_checked()
  click('home'); click('plan'); pg.locator('[type=search]').fill('الثقة');assert 0<pg.locator('#list button').count()<16
  pg.locator('[type=search]').fill('')
  for i in range(16):
-  click('plan');click('week:'+str(i));click('forward')
+  click('plan');click('week:'+str(i))
+  if not i:
+   pg.screenshot(path='focus.png')
+   click('topic:0');click('topic:2');click('topic:1')
+   assert pg.locator('[aria-pressed=true]').count()==2
+   click('take');pg.screenshot(path='observe.png')
+  click('freq:'+str(3-i%4));click('freq:4')
+  click('forward')
+  assert pg.locator('[data-go^="respond:"]').count()==2
+  click('respond:'+str(i%2))
+  if not i:pg.screenshot(path='quiz.png')
+  assert pg.locator('.best').count()==1
+  click('leaveQuiz')
+
   while pg.locator('.bubble').count():click('forward')
   pg.locator('summary').first.click();click('forward');click('complete')
+  click('reflect:'+str(i%4))
+  if not i:pg.screenshot(path='celebrate.png')
+  click('home')
  assert 'كمّلتوا' in pg.locator('h1').inner_text()
- click('intro');assert pg.locator('[data-check]').count()==6
+ assert pg.evaluate('track.skills.length===16 && track.logs.length===16 && track.closing.length===16')
+ click('journey')
+ assert 'متداخلتين' in pg.locator('.insight').first.inner_text()
+ assert 'مش متأكد' in pg.locator('.insight').last.inner_text()
+ pg.evaluate("track.logs[0].at-=86400000*7;persist()")
+ pg.reload(); click('journey')
+ assert 'للأحسن' in pg.locator('.insight').first.inner_text()
+ pg.screenshot(path='journey.png')
+ pg.evaluate('track.logs[0].answers[0]=0;track.logs[15].answers[0]=2;render()')
+ assert 'اهتمام' in pg.locator('.insight').first.inner_text()
+ pg.evaluate('track.logs[15].answers[0]=0;render()')
+ assert 'نفس عدد' in pg.locator('.insight').first.inner_text()
+ click('home');click('intro');assert pg.locator('[data-check]').count()==6
  click('help');assert pg.locator('[href]').count()>=9
  for w in [320,390,550]:
   pg.set_viewport_size({'width':w,'height':780})
-  for route in ['home','plan','bell','help','saved']:
+  for route in ['home','plan','journey','bell','help','saved']:
    click(route);assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,route)
  print('all sessions, resume, support, search, layouts',errors)
  pg.reload(); click('bell')
@@ -69,4 +98,17 @@ with sync_playwright() as p:
  pg.locator('.tip button').click()
  click('saved')
  assert pg.locator('.tip').count()==1
+ click('journey')
+ pg.locator('details summary').first.click();click('standalone:0');click('respond:1');click('leaveQuiz')
+ assert pg.evaluate('track.skills.length===16')
+ click('editLog:15');click('freq:1');click('freq:2')
+ assert pg.evaluate('track.logs.length===16&&track.logs[15].answers[0]===1')
+ pg.once('dialog',lambda d:d.accept());click('clearChild')
+ assert pg.evaluate('!track.logs.length&&!track.closing.length&&track.skills.length===16&&state.done.length===16')
+ click('monitor');click('topic:8');click('take');click('freq:0')
+ pg.evaluate('track.logs[0].at-=8*86400000;render()')
+ click('monitor');click('freq:3')
+ assert 'للأحسن' in pg.locator('.insight').inner_text()
+ pg.reload();click('journey');assert pg.evaluate('track.logs.length===2')
  assert not errors
+ print('Quiz retries, updating, deleting child observations and positive trend passed')

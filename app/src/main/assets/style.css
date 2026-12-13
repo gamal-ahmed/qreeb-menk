@@ -43,3 +43,18 @@ a{color:var(--green);display:block;padding:10px 0}a b{display:inline-block;margi
 .welcome .ghost{display:block;margin:auto}#name-error{color:#952614;font-size:.95rem}
 .greeting{font-size:1.12rem;text-align:start;line-height:1.4;padding:0;max-width:62%}.greeting span{display:block;font-size:.82rem;font-weight:450;color:var(--muted)}
 #parent-status:empty{display:none}
+nav{gap:2px;padding-inline:6px}nav i{padding:4px 13px}
+.pick{display:flex;align-items:center;gap:9px;border:1.5px solid #bfd7ce;min-height:54px;
+  width:100%;margin:10px 0 0;text-align:start;line-height:1.65;font-weight:650;background:#fff}
+.pick[aria-pressed=true],.pick.best{color:#094d42;background:var(--mint);border-color:#107760}
+.pick:disabled{opacity:1;cursor:default}.primary:disabled{background:#dfe8e5;color:#48625b}
+.focus-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.focus-grid .pick{margin:0;padding:10px;justify-content:center;text-align:center}
+.focus-grid .pick:last-child{grid-column:1/-1}
+.guidance{margin:16px 0;padding:14px;border-radius:16px;background:#fceee4;color:#683b25;font-size:1rem}
+.guidance button{display:block;color:#76331a;text-decoration:underline}
+.measurement{margin:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:5px;justify-content:space-between}
+.insight{background:#e7f3ef;border-radius:14px;padding:12px;margin:8px 0}
+@media(max-width:360px){nav button{font-size:13px;padding-inline:1px}nav i{padding:4px 8px}.focus-grid .pick{padding:8px}}
+/* Leave room for the persistent navigation and let transient messages pass taps through. */
+#toast{pointer-events:none}button,summary,input,select{scroll-margin-block-end:108px}

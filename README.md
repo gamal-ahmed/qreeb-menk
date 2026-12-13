@@ -11,6 +11,23 @@ A standalone Egyptian Arabic companion to [قريب منك](https://qareeb-menk.
 - من «التذكيرات» اختار النصيحة اليومية أو ميعاد القعدة أو رسائل الفريق. اضغط «حفظ المواعيد» واسمح بالإشعارات.
 - استخدم «جرّب إشعار على الجهاز ده» لاختبار جهازك فقط. مش محتاج تسجّل حساب.
 
+## تقدّمنا سوا
+
+- قبل القعدة، اختار حاجة أو اتنين لاحظتهم عند نفس الطفل. جاوب عن آخر ٧ أيام بضغطة لكل سؤال.
+- جرّب رد واحد من اتنين وشوف السبب. تقدر تتخطّى أي سؤال.
+- بعد القعدة اختار أقرب وصف لمشاركة ابنك أو بنتك في الكلام.
+- افتح «تقدّمنا» لمراجعة المهارات والملاحظات أو تعديلها. مسح الملاحظات بيسيّب إنجازاتك زي ما هي.
+
+## Check-ins in 1.1.0
+
+One device tracks observations about one child at a time. No child name, free text, diagnosis or risk score is collected. All nine topics and 16 scenarios are built into the APK. The existing name service and notification endpoints do not receive quiz or observation data.
+
+The WebView stores check-ins in qareeb.checkins.v1 separately from the existing parent.v1 progress. Anyone with access to the app can view this history. Clear the child history before switching to a different child. Removing a parent's display name does not clear local observations.
+
+One practice milestone counts for each distinct scenario attempted, even when a parent learns from a different suggested response. Replaying the scenario never adds a second milestone. Completing a conversation is independent of the quiz or survey.
+
+The app repeats the same selected questions with the same seven-day window. Comparisons use the first and most recent observation, and withhold direction for overlapping windows or uncertain answers. More days of shared time has the opposite interpretation to more days of a reported difficulty. A separate closing prompt captures how much the child participated in that particular conversation. These are parent observations, not a clinical assessment or a claim that the app caused a change.
+
 ## Sending a message
 
 Open the [sender](https://qareeb-notes.agamal-halem.chatgpt.site/) with the owner's ChatGPT account. Choose a tip or reminder, write up to 220 characters, and optionally select a time in the browser's local time zone. Review and confirm. Stop publication to remove a message from subsequent syncs. A notification already delivered cannot be recalled. Scheduled entries can be created up to 90 days ahead.

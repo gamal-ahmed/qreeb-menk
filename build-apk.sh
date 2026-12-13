@@ -13,7 +13,7 @@ mkdir -p "$D"/{classes,generated,dex}
 sed 's/<manifest /<manifest package="eg.qareeb.parents" /' "$S/AndroidManifest.xml" > "$D/AndroidManifest.xml"
 "$BT/aapt2" compile --dir "$S/res" -o "$D/resources.zip"
 "$BT/aapt2" link --manifest "$D/AndroidManifest.xml" -I "$JAR" --min-sdk-version 26 --target-sdk-version 35 \
-  --version-code 2 --version-name 1.0.1 --java "$D/generated" -A "$S/assets" "$D/resources.zip" -o "$D/app.apk"
+  --version-code 3 --version-name 1.1.0 --java "$D/generated" -A "$S/assets" "$D/resources.zip" -o "$D/app.apk"
 compiler=(javac)
 if [[ -n "${ECJ:-}" ]]; then compiler=(java -jar "$ECJ" -proc:none); fi
 mapfile -t src < <(find "$D/generated" "$S/java" -name '*.java')
