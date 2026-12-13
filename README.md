@@ -13,12 +13,29 @@ A standalone Egyptian Arabic companion to [قريب منك](https://qareeb-menk.
 
 ## تقدّمنا سوا
 
-- قبل القعدة، اختار حاجة أو اتنين لاحظتهم عند نفس الطفل. جاوب عن آخر ٧ أيام بضغطة لكل سؤال.
-- جرّب رد واحد من اتنين وشوف السبب. تقدر تتخطّى أي سؤال.
+- اضغط «ابدأ المتابعة الأولى». اختار أهم حاجة لاحظتها، وممكن تضيف حاجة تانية لنفس الطفل.
+- حدّد عدد الأيام في آخر أسبوع. لو فيه حاجة مقلقاك، جاوب عن مدتها وتأثيرها على اليوم.
+- راجع إجاباتك، وجرّب جملة تبدأ بيها الكلام. اختار خطوة لنفسك لو حابب واضغط «احفظ المتابعة».
+- جرّب رد واحد من اتنين وشوف السبب. تقدر تتخطّى المتابعة أو التمرين.
 - بعد القعدة اختار أقرب وصف لمشاركة ابنك أو بنتك في الكلام.
 - افتح «تقدّمنا» لمراجعة المهارات والملاحظات أو تعديلها. مسح الملاحظات بيسيّب إنجازاتك زي ما هي.
 
-## Check-ins in 1.1.0
+## Parent check-ins in 1.2.0
+
+This is an original observation diary for parents of teenagers aged 13–18. It has no clinical validation. It cannot detect or rule out illness or immediate danger. The teen may experience things differently. Ask for their perspective without pressure.
+
+- Choose one or two topics. For the first concern selected, ask about duration at baseline and daily impact each time. The second topic tracks frequency only. Shared time alone has no problem questions.
+- Frequency and impact refer to the past seven days. The duration choices are descriptions, not clinical cutoffs. Ongoing concerns or interference with everyday life prompt a suggestion to seek qualified support. Urgent help is available without finishing.
+- Review and correct before saving. An optional adult action gets its own follow-up. A parent can mark a partial attempt or no opportunity. No score rewards a child for talking.
+- Older records retain their original dates and answers. Missing details stay unknown. The first new check-in after upgrading asks about duration if absent.
+
+### Rationale and limits
+
+[NIMH](https://www.nimh.nih.gov/health/publications/children-and-mental-health) informed the persistence, everyday impact and urgent-help prompts. [UNICEF](https://www.unicef.org/parenting/child-care/11-tips-communicating-your-teen) informed the invitations to listen and the option to defer. [Arabic screening research in Lebanon](https://pubmed.ncbi.nlm.nih.gov/38812016/) illustrates why informant and setting matter. These sources do not validate this app in Egypt. The item wording and suggested actions are original.
+
+The design follows [one question at a time](https://design-system.service.gov.uk/patterns/question-pages/) and [Android touch target guidance](https://developer.android.com/guide/topics/ui/accessibility/apps). Before wider release, observe Egyptian parents with varying reading and phone skills using fictional examples. Check if they can start, choose uncertainty, correct an answer, find urgent support, explain the comparison, and delete the example unaided. Test TalkBack and text scaling on a real device.
+
+### Privacy and progress
 
 One device tracks observations about one child at a time. No child name, free text, diagnosis or risk score is collected. All nine topics and 16 scenarios are built into the APK. The existing name service and notification endpoints do not receive quiz or observation data.
 
@@ -26,7 +43,7 @@ The WebView stores check-ins in qareeb.checkins.v1 separately from the existing 
 
 One practice milestone counts for each distinct scenario attempted, even when a parent learns from a different suggested response. Replaying the scenario never adds a second milestone. Completing a conversation is independent of the quiz or survey.
 
-The app repeats the same selected questions with the same seven-day window. Comparisons use the first and most recent observation, and withhold direction for overlapping windows or uncertain answers. More days of shared time has the opposite interpretation to more days of a reported difficulty. A separate closing prompt captures how much the child participated in that particular conversation. These are parent observations, not a clinical assessment or a claim that the app caused a change.
+The app repeats the same selected questions with the same seven-day window. Comparisons use the first and most recent observation, and withhold direction for overlapping windows or uncertain answers. The app describes frequency changes without assigning them a clinical meaning. A separate closing prompt captures how much the child participated in that particular conversation. These are parent observations, not a clinical assessment or a claim that the app caused a change.
 
 ## Sending a message
 
